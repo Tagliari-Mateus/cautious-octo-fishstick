@@ -1,0 +1,42 @@
+{
+  "_notes": [
+    "Catálogo inicial de inversores string com limites de entrada CC típicos de mercado.",
+    "Valores de referência: substitua pelos dados das folhas de dados dos fabricantes.",
+    "phases = 1 (monofásico 220 V) ou 3 (trifásico 380 V)."
+  ],
+  "items": [
+    {"id": "ref-inv-1k0", "manufacturer": "Referência", "model": "String 1 kW monofásico",
+     "nominal_ac_power_w": 1000, "max_dc_power_w": 1500, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 50, "mppt_max_voltage_v": 500, "max_input_current_a": 16, "mppt_count": 1, "phases": 1},
+    {"id": "ref-inv-1k5", "manufacturer": "Referência", "model": "String 1,5 kW monofásico",
+     "nominal_ac_power_w": 1500, "max_dc_power_w": 2250, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 60, "mppt_max_voltage_v": 500, "max_input_current_a": 16, "mppt_count": 1, "phases": 1},
+    {"id": "ref-inv-2k0", "manufacturer": "Referência", "model": "String 2 kW monofásico",
+     "nominal_ac_power_w": 2000, "max_dc_power_w": 3000, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 70, "mppt_max_voltage_v": 500, "max_input_current_a": 16, "mppt_count": 1, "phases": 1},
+    {"id": "ref-inv-3k0", "manufacturer": "Referência", "model": "String 3 kW monofásico",
+     "nominal_ac_power_w": 3000, "max_dc_power_w": 4500, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 90, "mppt_max_voltage_v": 520, "max_input_current_a": 16, "mppt_count": 1, "phases": 1},
+    {"id": "ref-inv-4k0", "manufacturer": "Referência", "model": "String 4 kW monofásico",
+     "nominal_ac_power_w": 4000, "max_dc_power_w": 6000, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 90, "mppt_max_voltage_v": 520, "max_input_current_a": 16, "mppt_count": 2, "phases": 1},
+    {"id": "ref-inv-5k0", "manufacturer": "Referência", "model": "String 5 kW monofásico",
+     "nominal_ac_power_w": 5000, "max_dc_power_w": 7500, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 90, "mppt_max_voltage_v": 520, "max_input_current_a": 16, "mppt_count": 2, "phases": 1},
+    {"id": "ref-inv-6k0", "manufacturer": "Referência", "model": "String 6 kW monofásico",
+     "nominal_ac_power_w": 6000, "max_dc_power_w": 9000, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 100, "mppt_max_voltage_v": 550, "max_input_current_a": 16, "mppt_count": 2, "phases": 1},
+    {"id": "ref-inv-8k0", "manufacturer": "Referência", "model": "String 8 kW monofásico",
+     "nominal_ac_power_w": 8000, "max_dc_power_w": 12000, "max_dc_voltage_v": 600,
+     "mppt_min_voltage_v": 100, "mppt_max_voltage_v": 550, "max_input_current_a": 16, "mppt_count": 2, "phases": 1},
+    {"id": "ref-inv-10k-3f", "manufacturer": "Referência", "model": "String 10 kW trifásico",
+     "nominal_ac_power_w": 10000, "max_dc_power_w": 15000, "max_dc_voltage_v": 1100,
+     "mppt_min_voltage_v": 160, "mppt_max_voltage_v": 1000, "max_input_current_a": 16, "mppt_count": 2, "phases": 3},
+    {"id": "ref-inv-15k-3f", "manufacturer": "Referência", "model": "String 15 kW trifásico",
+     "nominal_ac_power_w": 15000, "max_dc_power_w": 22500, "max_dc_voltage_v": 1100,
+     "mppt_min_voltage_v": 160, "mppt_max_voltage_v": 1000, "max_input_current_a": 32, "mppt_count": 2, "phases": 3},
+    {"id": "ref-inv-20k-3f", "manufacturer": "Referência", "model": "String 20 kW trifásico",
+     "nominal_ac_power_w": 20000, "max_dc_power_w": 30000, "max_dc_voltage_v": 1100,
+     "mppt_min_voltage_v": 160, "mppt_max_voltage_v": 1000, "max_input_current_a": 32, "mppt_count": 2, "phases": 3}
+  ]
+}

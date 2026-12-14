@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Ambiente
+.env
+.venv/
+venv/
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Docker / dados
+pgdata/
+
+# Artefatos gerados
+*.pdf
+!docs/**/*.pdf

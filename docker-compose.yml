@@ -1,0 +1,79 @@
+# Orquestração do ambiente de desenvolvimento.
+#
+#   docker compose up --build                 -> banco + API (migrações e seed) + interface web (Vite)
+#   docker compose run --rm --no-deps api pytest   -> testes do backend
+#   docker compose run --rm --no-deps web npm test -> testes do frontend
+#   docker compose --profile prod up web-prod -> interface compilada servida pelo nginx (porta 8080)
+#
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pv-sizing-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pv}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pv}
+      POSTGRES_DB: ${POSTGRES_DB:-pv_sizing}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pv} -d ${POSTGRES_DB:-pv_sizing}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    container_name: pv-sizing-api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pv}:${POSTGRES_PASSWORD:-pv}@db:5432/${POSTGRES_DB:-pv_sizing}
+      APP_ENV: ${APP_ENV:-development}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      # Bind mount para hot-reload em desenvolvimento.
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    # Aplica migrações, popula o catálogo e sobe a API com recarga automática.
+    command: >
+      sh -c "alembic upgrade head
+      && python -m app.cli seed
+      && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  web:
+    build:
+      context: ./frontend
+      target: dev
+    container_name: pv-sizing-web
+    environment:
+      # O Vite encaminha /api e /health para a API dentro da rede do Compose.
+      VITE_PROXY_TARGET: http://api:8000
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+      # node_modules fica no volume anônimo do contêiner (não polui o host).
+      - /app/node_modules
+    depends_on:
+      - api
+
+  web-prod:
+    build:
+      context: ./frontend
+      target: prod
+    container_name: pv-sizing-web-prod
+    profiles: ["prod"]
+    ports:
+      - "${WEB_PROD_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

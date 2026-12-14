@@ -1,0 +1,15 @@
+{
+  "_notes": [
+    "Tarifas de referência em R$/kWh. 'energy_tariff_brl_kwh' é a tarifa total paga pelo consumidor (com impostos).",
+    "'tusd_fio_b_brl_kwh' é a parcela TUSD Fio B sobre a qual incide a cobrança progressiva da Lei 14.300/2022.",
+    "'copel-b1-2026' usa a tarifa apurada na fatura do estudo de caso do TCC; o Fio B é um valor aproximado a ser conferido na resolução homologatória vigente."
+  ],
+  "items": [
+    {"id": "copel-b1-2026", "distributor": "Copel Distribuição", "state": "PR", "subgroup": "B1",
+     "energy_tariff_brl_kwh": 1.0293, "tusd_fio_b_brl_kwh": 0.27, "reference_date": "2026-01-01",
+     "source": "Tarifa apurada na fatura do estudo de caso (TCC, 2026); Fio B aproximado"},
+    {"id": "referencia-nacional-b1", "distributor": "Referência nacional (média aproximada)", "state": "BR", "subgroup": "B1",
+     "energy_tariff_brl_kwh": 0.95, "tusd_fio_b_brl_kwh": 0.25, "reference_date": "2026-01-01",
+     "source": "Valor aproximado para estimativa inicial; substitua pela tarifa da distribuidora local"}
+  ]
+}

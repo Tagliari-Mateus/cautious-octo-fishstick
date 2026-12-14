@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Memorial de cálculo — pré-dimensionamento fotovoltaico</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font-size: 9pt; color: #666; } }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; color: #1a1a1a; line-height: 1.35; }
+  h1 { font-size: 16pt; margin: 0 0 2mm 0; }
+  h2 { font-size: 12.5pt; margin: 7mm 0 2.5mm 0; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+  .meta { color: #555; font-size: 9pt; margin-bottom: 4mm; }
+  .notice { background: #fff6dc; border-left: 3px solid #d9a400; padding: 2.5mm 3mm; margin: 3mm 0; font-size: 9.5pt; }
+  .warn { background: #fdecea; border-left: 3px solid #c0392b; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm 0; font-size: 9pt; }
+  th, td { border: 1px solid #bbb; padding: 1.3mm 2mm; vertical-align: top; }
+  th { background: #eef2f7; text-align: left; font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .summary { display: flex; flex-wrap: wrap; gap: 3mm; }
+  .card { flex: 1 1 42mm; border: 1px solid #ccc; border-radius: 2mm; padding: 2.5mm 3mm; }
+  .card .label { font-size: 8.5pt; color: #555; }
+  .card .value { font-size: 13pt; font-weight: 700; margin-top: 1mm; }
+  .excluded { color: #b03a2e; }
+  .ok { color: #1e7e34; font-weight: 600; }
+  .bad { color: #b03a2e; font-weight: 600; }
+  .small { font-size: 8.5pt; color: #555; }
+  .compact td, .compact th { padding: 0.8mm 1.5mm; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th.num { white-space: normal; }
+  .cashflow { table-layout: fixed; font-size: 8pt; }
+  .cashflow th, .cashflow td { padding: 0.8mm 1.2mm; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Memorial de cálculo — pré-dimensionamento de sistema fotovoltaico conectado à rede</h1>
+<div class="meta">
+  Gerado em {{ generated_at.strftime("%d/%m/%Y %H:%M") }} · Plataforma v{{ version }} · Unidade consumidora do grupo B
+</div>
+
+<div class="notice">
+  Este documento apresenta uma <strong>estimativa inicial</strong> e todas as premissas adotadas.
+  Não substitui o projeto elétrico definitivo nem a avaliação de profissional habilitado.
+</div>
+
+<h2>1. Dados de entrada</h2>
+<table>
+  <tr><th style="width:38%">Tipo de ligação</th><td>{{ outcome.command.connection_type.label_pt_br }} (custo de disponibilidade: {{ result.consumption.availability_cost_kwh }} kWh/mês)</td></tr>
+  <tr><th>Localização</th><td>Latitude {{ outcome.command.latitude|num(4) }}, longitude {{ outcome.command.longitude|num(4) }}</td></tr>
+  <tr><th>Área útil disponível</th><td>{{ outcome.command.available_area_m2|num }} m²</td></tr>
+  <tr><th>Módulo fotovoltaico</th><td>{{ outcome.module.display_name }} — Voc {{ outcome.module.voc_v|num(1) }} V, Vmp {{ outcome.module.vmp_v|num(1) }} V, Isc {{ outcome.module.isc_a|num(2) }} A, área {{ outcome.module.area_m2|num }} m²</td></tr>
+  <tr><th>Tarifa</th><td>{{ outcome.tariff.distributor }} ({{ outcome.tariff.subgroup }}) — R$ {{ outcome.tariff.energy_tariff_brl_kwh|num(4) }}/kWh; TUSD Fio B R$ {{ outcome.tariff.tusd_fio_b_brl_kwh|num(4) }}/kWh{% if outcome.tariff.source %} — {{ outcome.tariff.source }}{% endif %}</td></tr>
+</table>
+
+<table class="compact">
+  <tr><th>Mês</th>{% for v in result.consumption.monthly_consumption_kwh %}<th class="num">{{ loop.index }}</th>{% endfor %}</tr>
+  <tr><th>Consumo (kWh)</th>
+  {% for v in result.consumption.monthly_consumption_kwh %}
+    <td class="num{% if loop.index0 in result.consumption.excluded_month_indexes %} excluded{% endif %}">{{ v|num(0) }}{% if loop.index0 in result.consumption.excluded_month_indexes %}*{% endif %}</td>
+  {% endfor %}
+  </tr>
+</table>
+{% if result.consumption.excluded_month_indexes %}
+<p class="small">* Mês faturado pelo custo de disponibilidade, desconsiderado da média (RF03).</p>
+{% endif %}
+
+<h2>2. Premissas adotadas</h2>
+<table>
+  <tr><th style="width:38%">Taxa de desempenho (TD)</th><td>{{ outcome.premises.performance_ratio|num }} (faixa típica 0,70–0,80 em sistemas conectados à rede)</td></tr>
+  <tr><th>Degradação anual dos módulos (d)</th><td>{{ (outcome.premises.degradation_rate*100)|num(2) }}% a.a. (JORDAN; KURTZ, 2013)</td></tr>
+  <tr><th>Horizonte de análise</th><td>{{ outcome.premises.analysis_years }} anos, a partir de {{ outcome.premises.installation_year }}</td></tr>
+  <tr><th>Custo por kWp instalado</th><td>{{ outcome.premises.cost_per_kwp_brl|brl }}</td></tr>
+  <tr><th>Taxa de desconto (VPL)</th><td>{{ (outcome.premises.discount_rate*100)|num(1) }}% a.a.</td></tr>
+  <tr><th>Cobrança da parcela Fio B (Lei 14.300/2022)</th><td>{{ "Aplicada" if outcome.premises.apply_fio_b else "Não aplicada (economia bruta)" }}</td></tr>
+  <tr><th>Temperaturas ambiente (mín./máx.)</th><td>{{ outcome.premises.min_ambient_temp_c|num(1) }} °C / {{ outcome.premises.max_ambient_temp_c|num(1) }} °C</td></tr>
+  <tr><th>Fator de sobredimensionamento do inversor</th><td>{{ outcome.premises.min_dc_ac_ratio|num }} a {{ outcome.premises.max_dc_ac_ratio|num }}</td></tr>
+</table>
+
+<h2>3. Irradiância (horas de sol pleno)</h2>
+<p><strong>Fonte:</strong> {{ outcome.irradiance.source_description }}{% if outcome.irradiance_from_cache %} (valor em cache local){% endif %}.</p>
+{% if outcome.irradiance.is_approximate %}
+<div class="warn">Valores aproximados: a base externa estava indisponível no momento da simulação.</div>
+{% endif %}
+<table class="compact">
+  <tr><th>Mês</th>{% for m in months %}<th class="num">{{ m }}</th>{% endfor %}<th class="num">Média</th></tr>
+  <tr><th>HSP (kWh/m²·dia)</th>{% for v in outcome.irradiance.monthly_hsp %}<td class="num">{{ v|num }}</td>{% endfor %}<td class="num"><strong>{{ outcome.irradiance.annual_hsp|num }}</strong></td></tr>
+</table>
+
+<h2>4. Resultado</h2>
+<div class="summary">
+  <div class="card"><div class="label">Potência de pico requerida</div><div class="value">{{ result.array.peak_power_kwp|num }} kWp</div></div>
+  <div class="card"><div class="label">Módulos</div><div class="value">{{ result.array.module_count }} × {{ outcome.module.power_wp|num(0) }} Wp</div></div>
+  <div class="card"><div class="label">Potência instalada</div><div class="value">{{ result.array.installed_power_kwp|num }} kWp</div></div>
+  <div class="card"><div class="label">Área ocupada</div><div class="value">{{ result.array.occupied_area_m2|num(1) }} m²</div></div>
+  <div class="card"><div class="label">Inversor</div><div class="value" style="font-size:11pt">{{ result.inverter.inverter.display_name }}</div></div>
+  <div class="card"><div class="label">Geração no 1º ano</div><div class="value">{{ result.generation.first_year_kwh|num(0) }} kWh</div></div>
+  <div class="card"><div class="label">Investimento estimado</div><div class="value">{{ result.financial.investment_brl|brl }}</div></div>
+  <div class="card"><div class="label">Economia anual (1º ano)</div><div class="value">{{ result.financial.first_year_gross_savings_brl|brl }}{% if outcome.premises.apply_fio_b %}<div class="small">líquida: {{ result.financial.first_year_net_savings_brl|brl }}</div>{% endif %}</div></div>
+  <div class="card"><div class="label">Tempo de retorno (Eq. 5)</div><div class="value">{{ result.financial.simple_payback_years|num(1) }} anos</div></div>
+  <div class="card"><div class="label">VPL / TIR</div><div class="value" style="font-size:11pt">{{ result.financial.npv_brl|brl }}{% if result.financial.irr is not none %} / {{ (result.financial.irr*100)|num(1) }}%{% endif %}</div></div>
+</div>
+
+<h2>5. Memorial de cálculo</h2>
+<table>
+  <thead>
+    <tr><th style="width:26%">Etapa</th><th style="width:22%">Equação</th><th>Substituição</th><th class="num" style="width:16%">Resultado</th></tr>
+  </thead>
+  <tbody>
+  {% for step in result.steps %}
+  <tr>
+    <td>{{ step.description }}{% if step.reference %}<div class="small">{{ step.reference }}</div>{% endif %}</td>
+    <td>{{ step.equation }}</td>
+    <td>{{ step.substitution }}</td>
+    <td class="num">{% if step.unit.startswith("R$") %}R$ {{ step.result|num }}{{ step.unit[2:] }}{% elif step.unit == "módulos" %}{{ step.result|num(0) }} módulos{% else %}{{ step.result|num }} {{ step.unit }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>6. Verificação de compatibilidade módulo–inversor</h2>
+<p class="small">Inversores avaliados em ordem crescente de potência até o primeiro compatível. Temperatura máxima de célula estimada: {{ result.inverter.max_cell_temperature_c|num(1) }} °C.</p>
+<table class="compact">
+  <thead>
+    <tr><th>Inversor</th><th class="num">Ns × Np</th><th class="num">Voc frio (V)</th><th class="num">Vmp quente (V)</th><th class="num">Isc/MPPT (A)</th><th class="num">FDI</th><th>Resultado</th></tr>
+  </thead>
+  <tbody>
+  {% for ev in result.inverter.evaluations %}
+  <tr>
+    <td>{{ ev.inverter_name }}</td>
+    <td class="num">{{ ev.configuration.modules_in_series }} × {{ ev.configuration.parallel_strings }}</td>
+    <td class="num">{{ ev.configuration.voc_cold_v|num(1) }}</td>
+    <td class="num">{{ ev.configuration.vmp_hot_v|num(1) }}</td>
+    <td class="num">{{ ev.configuration.isc_per_mppt_a|num(1) }}</td>
+    <td class="num">{{ ev.dc_ac_ratio|num }}</td>
+    <td class="{{ 'ok' if ev.compatible else 'bad' }}">{{ ev.reason }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>7. Geração estimada</h2>
+<table class="compact">
+  <tr><th>Mês</th>{% for m in months %}<th class="num">{{ m }}</th>{% endfor %}</tr>
+  <tr><th>Geração 1º ano (kWh)</th>{% for v in result.generation.monthly_first_year_kwh %}<td class="num">{{ v|num(0) }}</td>{% endfor %}</tr>
+  <tr><th>Consumo faturável (kWh)</th>{% for m in months %}<td class="num">{{ result.consumption.billable_consumption_kwh|num(0) }}</td>{% endfor %}</tr>
+</table>
+<table class="compact">
+  <tr><th>Ano</th>{% for v in result.generation.yearly_kwh %}{% if loop.index in (1,5,10,15,20,25) or loop.last %}<th class="num">{{ loop.index }}</th>{% endif %}{% endfor %}<th class="num">Total</th></tr>
+  <tr><th>Geração (kWh)</th>{% for v in result.generation.yearly_kwh %}{% if loop.index in (1,5,10,15,20,25) or loop.last %}<td class="num">{{ v|num(0) }}</td>{% endif %}{% endfor %}<td class="num">{{ result.generation.lifetime_kwh|num(0) }}</td></tr>
+</table>
+
+<h2>8. Fluxo de caixa</h2>
+<table class="compact cashflow">
+  <colgroup>
+    <col style="width:7%"><col style="width:8%"><col style="width:11%"><col style="width:12%">
+    <col style="width:13%"><col style="width:7%"><col style="width:13%"><col style="width:14%"><col style="width:15%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th class="num">Ano</th><th class="num">Civil</th><th class="num">Geração (kWh)</th>
+      <th class="num">Compen&shy;sada (kWh)</th><th class="num">Economia bruta</th><th class="num">Fio B (%)</th>
+      <th class="num">Fio B (R$)</th><th class="num">Economia líquida</th><th class="num">Acumu&shy;lado</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for cf in result.financial.cash_flows %}
+  <tr>
+    <td class="num">{{ cf.year_index }}</td>
+    <td class="num">{{ cf.calendar_year }}</td>
+    <td class="num">{{ cf.generation_kwh|num(0) }}</td>
+    <td class="num">{{ cf.compensated_kwh|num(0) }}</td>
+    <td class="num">{{ cf.gross_savings_brl|brl }}</td>
+    <td class="num">{{ (cf.fio_b_share*100)|num(0) }}</td>
+    <td class="num">{{ cf.fio_b_charge_brl|brl }}</td>
+    <td class="num">{{ cf.net_savings_brl|brl }}</td>
+    <td class="num">{{ cf.cumulative_net_brl|brl }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>9. Avisos e limitações</h2>
+<ul>
+  {% for w in outcome.warnings %}<li>{{ w }}</li>{% endfor %}
+  <li>Não são considerados sombreamento, orientação e inclinação do telhado; a irradiância é tomada no plano horizontal.</li>
+  <li>Custos de referência de mercado; não incluem operação, manutenção nem troca de inversor.</li>
+  <li>Não há reajuste tarifário no fluxo de caixa; créditos excedentes não são valorados.</li>
+</ul>
+
+</body>
+</html>

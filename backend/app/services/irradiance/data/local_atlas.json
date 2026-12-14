@@ -1,0 +1,39 @@
+{
+  "_notes": [
+    "Base local de contingência de irradiação global horizontal (kWh/m²·dia), usada apenas quando a NASA POWER está indisponível e não há cache (RNF04).",
+    "Os valores são APROXIMADOS e servem de referência inicial. Devem ser substituídos pela extração oficial do Atlas Brasileiro de Energia Solar (PEREIRA et al., 2017) ou do SunData/CRESESB.",
+    "Quando 'monthly_hsp' está ausente, o serviço replica a média anual nos 12 meses e avisa o usuário.",
+    "Paranaguá/PR: valores mensais do SunData/CRESESB reproduzidos do estudo de caso do TCC (Figura 4)."
+  ],
+  "points": [
+    {"name": "Paranaguá", "state": "PR", "latitude": -25.52, "longitude": -48.51, "annual_hsp": 3.98,
+     "monthly_hsp": [5.43, 5.32, 4.45, 3.69, 3.00, 2.54, 2.56, 3.29, 3.32, 3.84, 4.89, 5.43]},
+    {"name": "Curitiba", "state": "PR", "latitude": -25.43, "longitude": -49.27, "annual_hsp": 4.2},
+    {"name": "Florianópolis", "state": "SC", "latitude": -27.60, "longitude": -48.55, "annual_hsp": 4.3},
+    {"name": "Porto Alegre", "state": "RS", "latitude": -30.03, "longitude": -51.23, "annual_hsp": 4.5},
+    {"name": "São Paulo", "state": "SP", "latitude": -23.55, "longitude": -46.63, "annual_hsp": 4.5},
+    {"name": "Rio de Janeiro", "state": "RJ", "latitude": -22.91, "longitude": -43.17, "annual_hsp": 4.7},
+    {"name": "Belo Horizonte", "state": "MG", "latitude": -19.92, "longitude": -43.94, "annual_hsp": 5.0},
+    {"name": "Vitória", "state": "ES", "latitude": -20.32, "longitude": -40.34, "annual_hsp": 4.9},
+    {"name": "Brasília", "state": "DF", "latitude": -15.79, "longitude": -47.88, "annual_hsp": 5.2},
+    {"name": "Goiânia", "state": "GO", "latitude": -16.68, "longitude": -49.25, "annual_hsp": 5.2},
+    {"name": "Campo Grande", "state": "MS", "latitude": -20.46, "longitude": -54.62, "annual_hsp": 5.0},
+    {"name": "Cuiabá", "state": "MT", "latitude": -15.60, "longitude": -56.10, "annual_hsp": 5.1},
+    {"name": "Salvador", "state": "BA", "latitude": -12.97, "longitude": -38.51, "annual_hsp": 5.3},
+    {"name": "Aracaju", "state": "SE", "latitude": -10.91, "longitude": -37.07, "annual_hsp": 5.3},
+    {"name": "Maceió", "state": "AL", "latitude": -9.67, "longitude": -35.74, "annual_hsp": 5.4},
+    {"name": "Recife", "state": "PE", "latitude": -8.05, "longitude": -34.88, "annual_hsp": 5.4},
+    {"name": "João Pessoa", "state": "PB", "latitude": -7.12, "longitude": -34.86, "annual_hsp": 5.5},
+    {"name": "Natal", "state": "RN", "latitude": -5.79, "longitude": -35.21, "annual_hsp": 5.7},
+    {"name": "Fortaleza", "state": "CE", "latitude": -3.72, "longitude": -38.54, "annual_hsp": 5.6},
+    {"name": "Teresina", "state": "PI", "latitude": -5.09, "longitude": -42.80, "annual_hsp": 5.5},
+    {"name": "São Luís", "state": "MA", "latitude": -2.53, "longitude": -44.30, "annual_hsp": 5.1},
+    {"name": "Belém", "state": "PA", "latitude": -1.46, "longitude": -48.50, "annual_hsp": 4.8},
+    {"name": "Macapá", "state": "AP", "latitude": 0.03, "longitude": -51.07, "annual_hsp": 4.8},
+    {"name": "Manaus", "state": "AM", "latitude": -3.12, "longitude": -60.02, "annual_hsp": 4.4},
+    {"name": "Boa Vista", "state": "RR", "latitude": 2.82, "longitude": -60.67, "annual_hsp": 4.9},
+    {"name": "Porto Velho", "state": "RO", "latitude": -8.76, "longitude": -63.90, "annual_hsp": 4.5},
+    {"name": "Rio Branco", "state": "AC", "latitude": -9.97, "longitude": -67.81, "annual_hsp": 4.4},
+    {"name": "Palmas", "state": "TO", "latitude": -10.24, "longitude": -48.36, "annual_hsp": 5.2}
+  ]
+}
